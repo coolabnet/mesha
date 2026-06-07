@@ -55,8 +55,11 @@ import argparse
 import json
 import re
 import sys
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
+
+# Python 3.11+ has datetime.UTC; fall back to timezone.utc for 3.10
+UTC = getattr(datetime, "UTC", timezone.utc)  # noqa: UP017
 
 try:
     import yaml
