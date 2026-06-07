@@ -128,4 +128,51 @@ if mesh.get("topology", {}).get("gateway_hostname") != "gateway-fixture":
 PYEOF
 
 echo "Phase 1 isolated onboarding test passed."
+
+# ─── Server adapter validation ──────────────────────────────────────────────────
+echo ""
+echo "Server adapter validation..."
+
+# collect-health.sh runs locally (no SSH needed) and outputs JSON.
+HEALTH_OUTPUT=$(bash "$REPO_ROOT/adapters/server/collect-health.sh" 2>&1)
+_health_rc=$?
+if [ ${_health_rc} -ne 0 ]; then
+    echo "  collect-health.sh: FAIL (exit code ${_health_rc}, output: ${HEALTH_OUTPUT:0:200})" >&2
+    exit 1
+fi
+if [ -n "$HEALTH_OUTPUT" ] && echo "$HEALTH_OUTPUT" | python3 -c "
+import sys, json
+data = json.load(sys.stdin)
+assert 'hostname' in data, 'missing hostname'
+assert 'uptime_seconds' in data, 'missing uptime_seconds'
+assert 'load_average' in data, 'missing load_average'
+assert 'memory' in data, 'missing memory'
+assert 'disk' in data, 'missing disk'
+" 2>&1; then
+    echo "  collect-health.sh: PASS"
+else
+    echo "  collect-health.sh: FAIL (invalid JSON or missing fields: ${HEALTH_OUTPUT:0:200})" >&2
+    exit 1
+fi
+
+# collect-services.sh needs an inventory file — use the fixture.
+SERVICES_OUTPUT=$(bash "$REPO_ROOT/adapters/server/collect-services.sh" \
+    --inventory "$FIXTURE_INVENTORY_DIR/local-services.yaml" 2>&1)
+_services_rc=$?
+if [ ${_services_rc} -ne 0 ]; then
+    echo "  collect-services.sh: FAIL (exit code ${_services_rc}, output: ${SERVICES_OUTPUT:0:200})" >&2
+    exit 1
+fi
+if [ -n "$SERVICES_OUTPUT" ] && echo "$SERVICES_OUTPUT" | python3 -c "
+import sys, json
+data = json.load(sys.stdin)
+assert isinstance(data, list), 'expected a list'
+" 2>&1; then
+    echo "  collect-services.sh: PASS"
+else
+    echo "  collect-services.sh: FAIL (invalid JSON: ${SERVICES_OUTPUT:0:200})" >&2
+    exit 1
+fi
+
+echo ""
 echo "Workspace copy: $WORK_DIR/workspace"

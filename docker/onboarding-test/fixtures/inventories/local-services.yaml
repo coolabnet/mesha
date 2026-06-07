@@ -1,0 +1,9 @@
+# Fixture inventory for server adapter testing in Docker CI.
+# Minimal — just enough to validate collect-services.sh produces valid JSON.
+services:
+  - name: test-web
+    host: "localhost"
+    local_domain: "localhost"
+    port: 80
+    status: unknown
+    last_checked: "2026-01-01"
