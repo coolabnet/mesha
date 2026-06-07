@@ -28,11 +28,11 @@ run_syntax_checks() {
   # Collect *.sh files
   while IFS= read -r -d '' f; do
     SH_FILES+=("$f")
-  done < <(find "$WORKSPACE_ROOT" -name '*.sh' -not -path '*/.git/*' -print0 | sort -z)
+  done < <(find "$WORKSPACE_ROOT" -name '*.sh' -not -path '*/.git/*' -not -path '*/.deepsec/*' -not -path '*/node_modules/*' -print0 | sort -z)
   # Also collect shell scripts without .sh suffix (by shebang)
   while IFS= read -r -d '' f; do
     SH_FILES+=("$f")
-  done < <(find "$WORKSPACE_ROOT" -not -name '*.sh' -not -path '*/.git/*' -type f -print0 2>/dev/null |
+  done < <(find "$WORKSPACE_ROOT" -not -name '*.sh' -not -path '*/.git/*' -not -path '*/.deepsec/*' -not -path '*/node_modules/*' -type f -print0 2>/dev/null |
     while IFS= read -r -d '' f; do
       head -c 2 "$f" 2>/dev/null | grep -q '^#!' || continue
       head -1 "$f" | grep -qiE '\b(ba)?sh\b' || continue
@@ -221,8 +221,8 @@ PYEOF
     fi
   done < <(
     (
-      find "$WORKSPACE_ROOT" -name '*.sh' -not -path '*/.git/*' -print0
-      find "$WORKSPACE_ROOT" -not -name '*.sh' -not -path '*/.git/*' -type f -print0 2>/dev/null |
+      find "$WORKSPACE_ROOT" -name '*.sh' -not -path '*/.git/*' -not -path '*/.deepsec/*' -not -path '*/node_modules/*' -print0
+      find "$WORKSPACE_ROOT" -not -name '*.sh' -not -path '*/.git/*' -not -path '*/.deepsec/*' -not -path '*/node_modules/*' -type f -print0 2>/dev/null |
         while IFS= read -r -d '' f; do
           head -c 2 "$f" 2>/dev/null | grep -q '^#!' || continue
           head -1 "$f" | grep -qiE '\b(ba)?sh\b' || continue
@@ -241,6 +241,8 @@ PYEOF
     [[ $rel == tests/* ]] && continue
     # Skip .claude/ helpers — auto-generated, not project code
     [[ $rel == .claude/* ]] && continue
+    # Skip .deepsec/ — third-party tool, not project code
+    [[ $rel == .deepsec/* ]] && continue
 
     shebang=$(head -1 "$f")
     # Only check files with a shebang
@@ -288,8 +290,8 @@ PYEOF
     fi
   done < <(
     (
-      find "$WORKSPACE_ROOT" -name '*.sh' -not -path '*/.git/*' -print0
-      find "$WORKSPACE_ROOT" -not -name '*.sh' -not -path '*/.git/*' -type f -print0 2>/dev/null |
+      find "$WORKSPACE_ROOT" -name '*.sh' -not -path '*/.git/*' -not -path '*/.deepsec/*' -not -path '*/node_modules/*' -print0
+      find "$WORKSPACE_ROOT" -not -name '*.sh' -not -path '*/.git/*' -not -path '*/.deepsec/*' -not -path '*/node_modules/*' -type f -print0 2>/dev/null |
         while IFS= read -r -d '' f; do
           head -c 2 "$f" 2>/dev/null | grep -q '^#!' || continue
           head -1 "$f" | grep -qiE '\b(ba)?sh\b' || continue
