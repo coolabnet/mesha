@@ -1,8 +1,11 @@
 # Mesha — Community Infrastructure Operator
 
+> [!IMPORTANT]
+> **Archived.** Mesha is superseded by [coolabnet/community-box-agent](https://github.com/coolabnet/community-box-agent). It is kept for reference only. What is worth reusing, and how, is tracked in [community-box-agent#12](https://github.com/coolabnet/community-box-agent/issues/12). The latest code, with fixes not merged to `main`, is on the `feat/qemu-testbed` branch.
+
 > A local-first, offline-capable AI assistant for managing LibreMesh/OpenWrt community networks and offline-first local servers. Read-only by default, with safety-gated write operations.
 
-[![Status](https://img.shields.io/badge/status-production--ready-success)](#status)
+[![Status](https://img.shields.io/badge/status-archived-lightgrey)](https://github.com/coolabnet/community-box-agent)
 [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-linux%20%7C%20macos%20%7C%20wsl2-lightgrey)](#platform)
 
